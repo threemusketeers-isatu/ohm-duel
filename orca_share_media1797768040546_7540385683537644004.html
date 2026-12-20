@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ohm Duel</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3f4468;--mut:#7b81a6;--line:rgba(236,111,165,.28);--pink:#ffd1e3;--blue:#c6e2ff;--lilac:#dccbff;--mint:#c9f2dc;--butter:#fff1b8;--acc:#7c8cf0;--sh:0 12px 32px rgba(190,90,150,.16);box-sizing:border-box}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;color:var(--ink);font-family:'Nunito','Segoe UI',system-ui,sans-serif;line-height:1.55;background:linear-gradient(135deg,#fde2f3,#e0ecff,#e6ddff,#d8f5e8,#fff3c4);background-size:400% 400%;animation:bg 26s ease infinite;overflow-x:hidden}
+body.lock{overflow:hidden}
+@keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+h1,h2,h3,.logo b,.eyebrow,.stat,.btn.big,.tab b,.goals b{font-family:'Orbitron','Nunito',sans-serif}
+h2{font-size:clamp(1.3rem,4vw,1.9rem);margin:.2em 0 .5em}h3{margin:.8em 0 .4em}
+.eyebrow{letter-spacing:.24em;font-size:.72rem;color:var(--acc);margin:0;font-weight:800}
+#bgicons,#introIcons{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#introIcons{position:absolute}
+#bgicons svg,#introIcons svg{position:absolute;color:rgba(236,111,165,.28);animation:drift 14s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-26px) rotate(14deg)}}
+main,header,.infobar,footer{position:relative;z-index:1}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#ffd9ea,#fff,#ffc9e2,#fff0f7);background-size:300% 300%;animation:bg 12s ease infinite;transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .9s}
+#intro.out{transform:translateY(-100%);opacity:.3}
+.ring{position:absolute;width:min(84vw,540px);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(236,111,165,.45);animation:spin 26s linear infinite}
+.ring.r2{width:min(58vw,370px);border-color:rgba(244,143,177,.55);animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.icontent{position:relative;padding:20px}
+#introTitle{font-size:clamp(2.8rem,13vw,5.8rem);font-weight:800;letter-spacing:.06em;margin:0;color:#fff;text-shadow:0 4px 0 #b7c0f5,0 12px 34px rgba(236,111,165,.55)}
+#introTitle span{display:inline-block;opacity:0;animation:letter .75s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes letter{from{opacity:0;transform:translateY(46px) scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+.isub{opacity:0;letter-spacing:.14em;font-weight:700;color:#6b73b5;animation:fadeup 1s 1.1s forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.load{width:min(60vw,260px);height:8px;border-radius:8px;background:rgba(255,255,255,.7);overflow:hidden;margin:22px auto 0}
+.load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a5b4fc,#f9a8d4);animation:fill 1.8s ease .3s forwards}
+@keyframes fill{to{width:100%}}
+.start{margin-top:26px;opacity:0;pointer-events:none;transform:translateY(10px);transition:.5s}
+.start.ready{opacity:1;pointer-events:auto;transform:none;animation:pulse 1.8s ease-in-out .6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(236,111,165,.2)}}
+
+/* header */
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.logo svg{width:26px;height:26px;color:var(--acc)}.logo b{letter-spacing:.14em;font-size:1rem}
+#top nav{margin-left:auto;display:flex;gap:6px}
+#top nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;transition:.2s}
+#top nav a:hover{background:var(--lilac)}
+.hud{display:flex;align-items:center;gap:8px}
+@media(max-width:700px){#top nav{display:none}.hud{margin-left:auto}}
+.infobar{text-align:center;font-size:.74rem;letter-spacing:.08em;color:var(--mut);padding:6px 12px;background:rgba(255,255,255,.4)}
+.chip{display:inline-block;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:800;font-size:.85rem}
+#sound{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.85);cursor:pointer;font-size:1rem}
+
+/* panels */
+.panel{max-width:980px;margin:0 auto;padding:56px 18px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
+#workspace:not([hidden]){animation:rise .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+.card{background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:20px}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:30px 12px 40px}
+
+/* hero + mascot */
+.hero{display:grid;gap:22px;align-items:center;min-height:calc(100vh - 100px);position:relative;padding-top:24px}
+@media(min-width:820px){.hero{grid-template-columns:1fr 1fr}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px}
+.catwrap{width:min(80vw,380px);animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#cat{width:100%;overflow:visible;filter:drop-shadow(0 10px 18px rgba(236,111,165,.25))}
+.shadow{width:min(46vw,200px);height:16px;border-radius:50%;background:rgba(190,90,150,.25);filter:blur(7px);animation:shadow 3.4s ease-in-out infinite;margin-bottom:8px}
+@keyframes shadow{50%{transform:scale(.8);opacity:.6}}
+.torso{transform-origin:58px 124px;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.015,1.025)}}
+.head{transform-origin:58px 92px;animation:tilt 5s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-1px)}}
+.stem{transform-origin:56px 26px;animation:stemsway 4s ease-in-out infinite}
+@keyframes stemsway{50%{transform:rotate(7deg)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.armL{transform-origin:32px 92px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.armR{transform-origin:88px 92px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.pose-idle .armR{animation:sway 4s ease-in-out infinite}
+.pose-wave .armR{animation:wavebig .9s ease-in-out infinite}
+.pose-cheer .armL{animation:cheerL .5s ease-in-out infinite alternate}
+.pose-cheer .armR{animation:cheerR .5s ease-in-out infinite alternate}
+.pose-think .armR{animation:tap 1s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-7deg)}}
+@keyframes wavebig{0%,100%{transform:rotate(-118deg)}50%{transform:rotate(-150deg)}}
+@keyframes cheerL{from{transform:rotate(145deg)}to{transform:rotate(160deg)}}
+@keyframes cheerR{from{transform:rotate(-145deg)}to{transform:rotate(-160deg)}}
+@keyframes tap{0%,100%{transform:rotate(116deg)}50%{transform:rotate(124deg)}}
+.mouth-sad,.mouth-talk,.fit-hat,.fit-gog{display:none}
+#cat.talk:not(.sad) .mouth-smile{display:none}
+#cat.talk:not(.sad) .mouth-talk{display:inline;transform-box:fill-box;transform-origin:center;animation:talk .22s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+#cat.sad .mouth-smile,#cat.sad .mouth-talk{display:none}#cat.sad .mouth-sad{display:inline}
+#cat[data-outfit="1"] .fit-hat{display:inline}#cat[data-outfit="2"] .fit-gog{display:inline}
+#cat.jump{animation:jump .6s}#cat.shake{animation:shake .5s}
+@keyframes jump{30%{transform:translateY(-22px) rotate(-4deg)}60%{transform:none}80%{transform:translateY(-8px)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.talkcol{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.talkcol h2{margin:0}
+.bubble{position:relative;width:100%;min-height:128px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:20px;padding:16px 18px;font-weight:600;box-shadow:var(--sh)}
+.ctrls{display:flex;align-items:center;gap:10px}
+.cue{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:.75rem;letter-spacing:.2em;color:var(--mut);animation:float 2s ease-in-out infinite}
+
+/* buttons, tabs */
+.btn{font:inherit;font-weight:800;color:var(--ink);background:var(--c,var(--lilac));border:0;border-radius:14px;padding:12px 20px;cursor:pointer;box-shadow:0 6px 16px rgba(190,90,150,.22),inset 0 -3px 0 rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(190,90,150,.28)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.small{padding:8px 14px;font-size:.85rem}.btn.big{font-size:.95rem;padding:15px 30px;letter-spacing:.14em}
+.tool .btn,#duelBox .btn{width:100%;margin-top:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media(min-width:820px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);border-radius:22px;padding:18px 16px;background:linear-gradient(160deg,#fff,var(--c));box-shadow:var(--sh);transition:transform .25s,box-shadow .25s}
+.tab:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(190,90,150,.25)}
+.tab.active{outline:3px solid var(--acc)}
+.tab svg{width:44px;height:44px;color:var(--acc);display:block;margin-bottom:8px;transition:transform .4s}
+.tab:hover svg{transform:rotate(-8deg) scale(1.15)}
+.tab b{display:block;font-size:.95rem}.tab span{display:block;font-size:.82rem;color:var(--mut)}
+.tab em{display:block;margin-top:10px;font-style:normal;font-weight:800;font-size:.78rem;color:var(--acc);letter-spacing:.1em}
+.goals{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media(min-width:700px){.goals{grid-template-columns:1fr 1fr}}
+.goals div{background:linear-gradient(160deg,#fff,var(--c));border:1px solid var(--line);border-radius:18px;padding:16px;font-weight:600}
+.goals b{display:block;color:var(--acc);font-size:1.1rem;margin-bottom:4px}
+
+/* tool internals */
+label{display:block;font-weight:700;margin-top:12px;font-size:.9rem}
+.hint{font-size:.85rem;color:var(--mut);margin:6px 0 0}
+select,input{font:inherit;width:100%;padding:11px 12px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:rgba(255,255,255,.9);color:var(--ink)}
+select:focus,input:focus{outline:3px solid rgba(236,111,165,.3);border-color:var(--acc)}
+#resPic svg{width:100%;max-width:420px;height:auto;display:block;margin:10px auto 0}
+.result,.error{border-radius:16px;padding:14px;margin-top:16px;font-weight:600;animation:rise .4s}
+.result{background:rgba(255,255,255,.9);border:1px solid var(--line)}.error{background:#ffe4ea;border:1px solid #f9a8c0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ask{margin:14px 0 0;font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{display:flex;justify-content:space-between;font-weight:800;font-size:.8rem;margin-bottom:8px}
+.timer{height:12px;background:rgba(236,111,165,.15);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a5b4fc,#f9a8d4)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{font:inherit;font-weight:800;padding:14px 6px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.92);color:var(--ink);cursor:pointer;box-shadow:0 4px 10px rgba(190,90,150,.14);transition:transform .12s}
+.opt:hover{transform:translateY(-3px)}.opt:active{transform:scale(.97)}
+.opt.ok{background:#c9f2dc;border-color:#7fd1a4;animation:jump .5s}.opt.bad{background:#ffd3de;border-color:#f59ab5;animation:shake .4s}
+.fb{min-height:44px;margin-top:12px;font-weight:600;font-size:.9rem;color:var(--mut)}
+.confetti{position:fixed;top:-14px;width:10px;height:14px;z-index:90;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);z-index:30;width:min(92vw,440px);padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.93);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--sh);transition:transform .5s cubic-bezier(.2,1.3,.4,1);font-size:.92rem;font-weight:600}
+#toast.on{transform:translate(-50%,0)}
+#toast b{display:block;font-family:'Orbitron',sans-serif;font-size:.65rem;letter-spacing:.2em;color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---- pink-white theme, textures ---- */
+:root{--ink:#4b3f72;--mut:#8f7fae;--line:rgba(236,111,165,.28);--acc:#e86aa3;--sh:0 12px 32px rgba(190,90,150,.16)}
+body{background:linear-gradient(135deg,#fff 0%,#ffe6f1 30%,#fff7fb 55%,#ffd8ea 80%,#fff 100%);background-size:300% 300%}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ linear-gradient(rgba(236,111,165,.09) 1px,transparent 1px) 0 0/32px 32px,
+ linear-gradient(90deg,rgba(236,111,165,.09) 1px,transparent 1px) 0 0/32px 32px,
+ radial-gradient(rgba(236,111,165,.22) 1.6px,transparent 1.8px) 16px 16px/64px 64px,
+ repeating-linear-gradient(0deg,transparent 0 3px,rgba(236,111,165,.035) 3px 4px)}
+/* ---- intro light ---- */
+.rays{position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(rgba(255,255,255,.75) 0 5deg,transparent 5deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%);animation:spin 40s linear infinite}
+.halo{position:absolute;width:min(110vw,720px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,200,226,.55) 38%,transparent 68%);animation:halo 3s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.12);opacity:.8}}
+#introTitle{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.05em .14em;color:#fff;font-size:clamp(2.6rem,12vw,5.6rem);text-shadow:0 0 12px #fff,0 0 34px #ff9ac8,0 4px 0 #f08ab8,0 14px 40px rgba(232,106,163,.55);animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 20px #fff,0 0 56px #ff7eb6,0 4px 0 #f08ab8,0 14px 50px rgba(232,106,163,.7)}}
+#introTitle .ci{display:inline-block;opacity:0;animation:letter .75s cubic-bezier(.2,1.6,.4,1) forwards}
+#introTitle .ci svg{width:.95em;height:.95em;display:block;color:#fff;filter:drop-shadow(0 0 10px #ff9ac8);animation:float 2.6s ease-in-out 1.5s infinite}
+#sparks{position:absolute;inset:0;pointer-events:none}
+.sp{position:absolute;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.2)}}
+.start{color:var(--acc)}
+/* ---- header ---- */
+#top{flex-wrap:wrap;justify-content:space-between;background:rgba(255,255,255,.94);border-bottom:3px solid var(--acc);box-shadow:0 6px 20px rgba(232,106,163,.18)}
+.logo svg{width:34px;height:34px;color:var(--acc)}
+.logo b{font-size:1.35rem;letter-spacing:.1em;font-weight:800}
+.logo i{font-style:normal;background:linear-gradient(90deg,#ff7eb6,#e0509a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,126,182,.45))}
+.ibtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:1rem;transition:.15s}
+.ibtn:hover{transform:translateY(-2px)}.ibtn.off{opacity:.4}
+.chip.trophy{cursor:pointer;font:inherit;font-weight:800;color:var(--ink)}
+.acct{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 3px;cursor:pointer;font:inherit;color:var(--ink);background:linear-gradient(90deg,#ffd6e8 var(--p,0%),#fff var(--p,0%))}
+.acct b{font-family:'Orbitron',sans-serif;font-size:.75rem}
+#avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#ffb3d1,#e86aa3)}
+@media(max-width:480px){#top{padding:8px 10px}.hud{gap:5px}.ibtn{width:32px;height:32px}.logo svg{width:26px;height:26px}.logo b{font-size:1rem}.acct{padding-right:8px}.acct b{font-size:.65rem}}
+.popover{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));right:12px;width:min(92vw,330px);z-index:40;display:none;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px rgba(190,90,150,.25);padding:16px}
+.popover.on{display:block;animation:rise .3s}
+.popover h4{margin:0 0 8px;font-family:'Orbitron',sans-serif;font-size:.8rem;letter-spacing:.16em;color:var(--acc)}
+.popover input{margin:6px 0 12px}
+.xpbar{height:10px;background:#ffe0ee;border-radius:8px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff9ac8,#e86aa3);transition:width .6s}
+.lb{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700}
+/* ---- mascot v2 ---- */
+.tail{transform-origin:82px 120px;animation:wagt 1.6s ease-in-out infinite}
+@keyframes wagt{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+.armL{transform-origin:32px 96px}.armR{transform-origin:86px 96px}
+.fit-hp{display:none}#cat[data-outfit="0"] .fit-hp{display:inline}
+#cat.music .head{animation:bob .62s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(3px) rotate(3deg)}}
+/* ---- feedback, about, footer ---- */
+textarea{font:inherit;width:100%;padding:11px 12px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:rgba(255,255,255,.9);color:var(--ink);resize:vertical}
+textarea:focus{outline:3px solid rgba(236,111,165,.3);border-color:var(--acc)}
+.stars{display:flex;gap:4px;margin-top:6px}
+.star{font-size:1.9rem;line-height:1;background:none;border:0;cursor:pointer;color:#e9d9e6;transition:transform .15s}
+.star.on{color:#ffb84d}.star:hover{transform:scale(1.2) rotate(-8deg)}
+#feedback .btn{width:100%;margin-top:14px}
+.fbpill{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:.85rem;border:1px solid var(--line);padding:9px 14px;border-radius:999px;box-shadow:var(--sh);transition:.2s}
+.fbpill:hover{transform:translateY(-3px)}
+.trio{display:flex;gap:14px;margin:8px 0 14px}
+.trio svg{width:54px;height:54px;animation:float 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(190,90,150,.25))}
+.trio svg:nth-child(2){animation-delay:.4s}.trio svg:nth-child(3){animation-delay:.8s}
+footer{line-height:1.8;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+</style>
+</head>
+<body class="lock">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-res" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 24h8l4-11 8 22 8-22 6 11h10"/></g></symbol>
+  <symbol id="i-cap" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 24h16M30 24h16M18 9v30M30 9v30"/></g></symbol>
+  <symbol id="i-coil" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 30h4a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0h4"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="15" stroke-width="6" stroke-dasharray="5.9 5.9"/></g></symbol>
+  <symbol id="i-cat" viewBox="0 0 64 64"><path d="M8 30 L10 6 L26 16 Q32 14 38 16 L54 6 L56 30 Q58 52 32 56 Q6 52 8 30Z" fill="currentColor"/><path d="M13 14 L14 24 L22 18Z M51 14 L50 24 L42 18Z" fill="#ffb3d1"/><ellipse cx="23" cy="32" rx="3.4" ry="4.4" fill="#4b3f72"/><ellipse cx="41" cy="32" rx="3.4" ry="4.4" fill="#4b3f72"/><circle cx="24.2" cy="30.6" r="1.2" fill="#fff"/><circle cx="42.2" cy="30.6" r="1.2" fill="#fff"/><path d="M29.5 39h5l-2.5 3z" fill="#ff8fb8"/><path d="M32 42q-3 4-6 2M32 42q3 4 6 2" stroke="#4b3f72" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 38l11 2M6 45l11-2M58 38l-11 2M58 45l-11-2" stroke="#e86aa3" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M27 3L9 27h13l-3 18 20-26H26z"/></g></symbol>
+</svg>
+<div id="bgicons"></div>
+
+<!-- INTRO SPLASH -->
+<div id="intro">
+  <div id="introIcons"></div>
+  <div class="rays"></div><div class="halo"></div>
+  <div class="ring"></div><div class="ring r2"></div>
+  <div id="sparks"></div>
+  <div class="icontent">
+    <h1 id="introTitle" aria-label="Ohm Duel"></h1>
+    <div class="load"><i></i></div>
+    <button id="startBtn" class="btn big start" style="--c:#fff" onclick="enter()">START</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="top">
+  <a class="logo" href="#hero" aria-label="Ohm Duel"><svg><use href="#i-cat"/></svg><b>OHM <i>DUEL</i></b></a>
+  <div class="hud">
+    <button class="chip trophy" id="bestChip" onclick="pop('champ')" aria-label="Championship">🏆 0</button>
+    <button class="ibtn" id="musicBtn" onclick="toggleMusic()" aria-label="Music">🎵</button>
+    <button class="ibtn" id="sound" onclick="toggleSound()" aria-label="Sound effects">🔊</button>
+    <button class="acct" id="acctBtn" onclick="pop('acct')" aria-label="Account"><span id="avatar">P</span><b id="lvlTxt">LV 1</b></button>
+  </div>
+</header>
+<div id="champ" class="popover"></div><div id="acct" class="popover"></div>
+
+<main>
+  <!-- PANEL 1: MASCOT -->
+  <section id="hero" class="panel hero">
+    <div class="stage">
+      <div class="catwrap">
+        <svg id="cat" class="pose-wave" data-outfit="0" viewBox="-12 -14 144 174">
+          <defs>
+            <radialGradient id="gFur" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#fff3e3"/><stop offset="1" stop-color="#f6cfa6"/></radialGradient>
+            <linearGradient id="gHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6dcff"/><stop offset="1" stop-color="#c3b0f7"/></linearGradient>
+          </defs>
+          <path class="tail" d="M82 120 C106 122 114 98 102 84" fill="none" stroke="#f6cfa6" stroke-width="10" stroke-linecap="round"/>
+          <g class="legs"><rect x="38" y="122" width="19" height="24" rx="9.5" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2"/><rect x="63" y="122" width="19" height="24" rx="9.5" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2"/></g>
+          <g class="torso">
+            <path d="M28 98 C22 114 28 128 42 130 H74 C88 128 94 114 88 98 C82 88 34 88 28 98Z" fill="url(#gHood)" stroke="#ad9aea" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M38 94 Q58 108 78 94" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+            <path d="M54 102v10M62 102v10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="54" cy="113" r="1.8" fill="#fff"/><circle cx="62" cy="113" r="1.8" fill="#fff"/>
+            <path d="M42 118 Q58 125 74 118 L72 129 H44Z" fill="#b8a3f2" opacity=".5"/>
+            <polygon points="58,116 52,123 56.5,123 54.5,129 63,120 58.5,120 61,116" fill="#fff0a8" stroke="#e8c65a" stroke-width="1.2" stroke-linejoin="round"/>
+          </g>
+          <g class="armL"><ellipse cx="25" cy="108" rx="8" ry="15" fill="url(#gHood)" stroke="#ad9aea" stroke-width="2" transform="rotate(10 25 108)"/><circle cx="22" cy="122" r="6" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2"/></g>
+          <g class="head">
+            <polygon points="30,52 31,14 56,34" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2.5" stroke-linejoin="round"/><polygon points="86,52 85,14 60,34" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="35,42 35,24 48,35" fill="#ffb3d1"/><polygon points="81,42 81,24 68,35" fill="#ffb3d1"/>
+            <circle cx="58" cy="64" r="31" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2.5"/>
+            <path d="M52 34l1 11M58 33v13M64 34l-1 11" stroke="#e8a56a" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="58" cy="75" rx="20" ry="14" fill="#fff"/>
+            <ellipse cx="36" cy="75" rx="5" ry="3.5" fill="#ffb3c8" opacity=".5"/><ellipse cx="80" cy="75" rx="5" ry="3.5" fill="#ffb3c8" opacity=".5"/>
+            <g class="eye"><ellipse cx="46" cy="64" rx="7.5" ry="8.5" fill="#2d2540"/><circle cx="48.8" cy="60.5" r="2.7" fill="#fff"/><circle cx="43.8" cy="67.5" r="1.3" fill="#fff"/></g>
+            <g class="eye"><ellipse cx="70" cy="64" rx="7.5" ry="8.5" fill="#2d2540"/><circle cx="72.8" cy="60.5" r="2.7" fill="#fff"/><circle cx="67.8" cy="67.5" r="1.3" fill="#fff"/></g>
+            <ellipse cx="58" cy="72" rx="2.8" ry="2.1" fill="#f6a6bd"/>
+            <path class="mouth-smile" d="M52 77 Q55 81 58 77 Q61 81 64 77" stroke="#d58a8a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <ellipse class="mouth-talk" cx="58" cy="79" rx="3.6" ry="3" fill="#ee8f95"/>
+            <path class="mouth-sad" d="M53 81 Q58 75 63 81" stroke="#d58a8a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <g class="fit-gog"><circle cx="46" cy="64" r="11" fill="rgba(190,215,255,.3)" stroke="#8fa6e8" stroke-width="3"/><circle cx="70" cy="64" r="11" fill="rgba(190,215,255,.3)" stroke="#8fa6e8" stroke-width="3"/><path d="M57 64h2" stroke="#8fa6e8" stroke-width="3"/></g>
+            <g class="fit-hat"><path d="M38 34 Q38 14 58 12 Q78 14 78 34 Z" fill="#ffdcb8" stroke="#ebbd8f" stroke-width="2.5"/><rect x="32" y="32" width="52" height="7" rx="3.5" fill="#ffc994" stroke="#ebbd8f" stroke-width="2.5"/><path d="M58 13v19" stroke="#ebbd8f" stroke-width="2.5"/></g>
+            <g class="fit-hp"><path d="M27 62 Q27 20 58 20 Q89 20 89 62" fill="none" stroke="#f9a8d4" stroke-width="5" stroke-linecap="round"/><rect x="21" y="54" width="12" height="20" rx="6" fill="#f9a8d4" stroke="#e58bb8" stroke-width="2"/><rect x="83" y="54" width="12" height="20" rx="6" fill="#f9a8d4" stroke="#e58bb8" stroke-width="2"/></g>
+          </g>
+          <g class="armR"><ellipse cx="91" cy="108" rx="8" ry="15" fill="url(#gHood)" stroke="#ad9aea" stroke-width="2" transform="rotate(-10 91 108)"/><circle cx="94" cy="122" r="6" fill="url(#gFur)" stroke="#e5b98a" stroke-width="2"/></g>
+        </svg>
+      </div>
+      <div class="shadow"></div>
+      <button class="btn small" id="outfitBtn" style="--c:#fff1b8" onclick="nextOutfit()">Outfit: Pastel hoodie</button>
+    </div>
+    <div class="talkcol">
+      <p class="eyebrow">MEET YOUR GUIDE</p>
+      <h2>Hi, I'm Ohmie</h2>
+      <div class="bubble"><span id="bubbleText"></span></div>
+      <div class="ctrls"><button class="btn small" onclick="showTip(tipI-1)">◀ Back</button><span class="chip" id="tipCount">1 / 6</span><button class="btn small" onclick="showTip(tipI+1)">Next ▶</button></div>
+      <button class="btn big" style="--c:#c9f2dc" onclick="go('tools')">START EXPLORING ↓</button>
+    </div>
+    <div class="cue">scroll ↓</div>
+  </section>
+
+  <!-- PANEL 2: TOOL TABS -->
+  <section id="tools" class="panel reveal">
+    <p class="eyebrow">TOOLKIT</p><h2>Choose your tool</h2>
+    <div class="tabs">
+      <button class="tab" data-t="resistor" style="--c:#ffd1e3" onclick="show('resistor')"><svg><use href="#i-res"/></svg><b>Resistor</b><span>Read 4 or 5 color bands</span><em>OPEN →</em></button>
+      <button class="tab" data-t="capacitor" style="--c:#c6e2ff" onclick="show('capacitor')"><svg><use href="#i-cap"/></svg><b>Capacitor</b><span>Decode 104, 4n7, 2u2</span><em>OPEN →</em></button>
+      <button class="tab" data-t="inductor" style="--c:#dccbff" onclick="show('inductor')"><svg><use href="#i-coil"/></svg><b>Inductor</b><span>Codes or color bands</span><em>OPEN →</em></button>
+      <button class="tab" data-t="duel" style="--c:#fff1b8" onclick="show('duel')"><svg><use href="#i-bolt"/></svg><b>Color Duel</b><span>10 timed rounds</span><em>PLAY →</em></button>
+    </div>
+  </section>
+
+  <!-- PANEL 3: WORKSPACE (opens when a tool is chosen) -->
+  <section id="workspace" class="panel" hidden>
+    <div class="card">
+      <button class="btn small" style="--c:#dccbff" onclick="show('menu')">↑ Back to tools</button>
+
+      <div class="tool" id="resistor" hidden>
+        <h3>Resistor Calculator</h3>
+        <label>Number of bands</label>
+        <select id="nb"><option>4</option><option>5</option></select>
+        <div id="resPic"></div><div id="bands"></div>
+        <button class="btn" style="--c:#b8ecd0" onclick="calcResistor()">Calculate</button>
+      </div>
+      <div class="tool" id="capacitor" hidden>
+        <h3>Capacitor Calculator</h3>
+        <label>Code or marking</label>
+        <input id="capInput" placeholder="104, 104K, 4n7 or 2u2" autocapitalize="none">
+        <p class="hint">3-digit codes are in pF (104 = 100 nF). A letter J, K or M after it gives the tolerance.</p>
+        <button class="btn" style="--c:#b8ecd0" onclick="calcCapacitor()">Calculate</button>
+      </div>
+      <div class="tool" id="inductor" hidden>
+        <h3>Inductor Calculator</h3>
+        <label>Code or colors</label>
+        <input id="indInput" placeholder="101, 4R7 or brown black red silver" autocapitalize="none">
+        <p class="hint">3-digit codes are in µH (101 = 100 µH). Colors use the resistor chart and give µH.</p>
+        <button class="btn" style="--c:#b8ecd0" onclick="calcInductor()">Calculate</button>
+      </div>
+      <div class="tool" id="duel" hidden>
+        <h3>Color Code Duel</h3>
+        <div id="duelBox"></div>
+      </div>
+      <div id="output"></div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: ABOUT -->
+  <section id="about" class="panel reveal">
+    <p class="eyebrow">ABOUT THIS BUILD</p><h2>An experimental run-down</h2>
+    <div class="trio"><svg style="color:#ffd1e3"><use href="#i-cat"/></svg><svg style="color:#c6e2ff"><use href="#i-cat"/></svg><svg style="color:#dccbff"><use href="#i-cat"/></svg></div>
+    <p>Ohm Duel began as a class project by three Mechanical Engineering students, shown here as three little cats, from Iloilo Science and Technology University. It was made for ECOMP 13.</p>
+    <p>It is a testable, ongoing experience and not a finished product. Parts of it may change, break or improve as we learn from the people who try it, which is why your feedback matters.</p>
+    <div class="goals">
+      <div style="--c:#ffd1e3"><b>01</b>Learn the color code faster through repetition</div>
+      <div style="--c:#c6e2ff"><b>02</b>Build speed and accuracy in reading resistor values</div>
+      <div style="--c:#dccbff"><b>03</b>Track scores to show your improvement</div>
+      <div style="--c:#c9f2dc"><b>04</b>Calculate conductance and inductance</div>
+    </div>
+  </section>
+
+  <!-- PANEL 5: FEEDBACK -->
+  <section id="feedback" class="panel reveal">
+    <div class="card">
+      <p class="eyebrow">FEEDBACK</p><h2>Help us improve Ohm Duel</h2>
+      <label>How was your experience?</label><div class="stars" id="stars"></div>
+      <label>What is it about?</label>
+      <select id="fbType"><option>Bug or error</option><option>Idea or suggestion</option><option>Design and look</option><option>Something I liked</option></select>
+      <label>Your message</label>
+      <textarea id="fbMsg" rows="4" placeholder="Tell us what worked and what did not"></textarea>
+      <button class="btn" style="--c:#ffc8e0" onclick="sendFeedback()">Send feedback</button>
+      <p class="hint" id="fbNote"></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <b>OHM DUEL</b> · Experimental build · ECOMP 13<br>
+  Made by three Mechanical Engineering students at Iloilo Science and Technology University<br>
+  Mechanical Engineering · Electronics Fundamentals · Resistor, Capacitor &amp; Inductor Toolkit
+</footer>
+
+<a class="fbpill" href="#feedback">💬 Feedback</a>
+<div id="toast"><b>OHMIE</b><span id="toastText"></span></div>
+<script>
+// ---------- DATA ----------
+const COLORS = {
+  black:{d:0,m:1,c:'#111'}, brown:{d:1,m:10,t:1,c:'#7a4a21'}, red:{d:2,m:100,t:2,c:'#e53935'},
+  orange:{d:3,m:1e3,c:'#fb8c00'}, yellow:{d:4,m:1e4,c:'#fdd835'}, green:{d:5,m:1e5,t:.5,c:'#43a047'},
+  blue:{d:6,m:1e6,t:.25,c:'#1e88e5'}, violet:{d:7,m:1e7,t:.1,c:'#8e24aa'}, grey:{d:8,m:1e8,t:.05,c:'#9e9e9e'},
+  white:{d:9,m:1e9,c:'#fafafa'}, gold:{m:.1,t:5,c:'#c9a227'}, silver:{m:.01,t:10,c:'#c0c0c0'}
+};
+const NAMES = Object.keys(COLORS), DIG = NAMES.slice(0,10);
+const clean = x => Number(x.toPrecision(10));
+function si(v,u){
+  const p=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+  for(const [k,x] of p) if(Math.abs(v)>=k*0.9999999) return +(v/k).toPrecision(4)+' '+x+u;
+  return v+' '+u;
+}
+
+// ---------- CALCULATION CORE (swap with C++/WebAssembly later) ----------
+const core = {
+  resistance:  (digits,mult) => digits.reduce((n,d)=>n*10+d,0)*mult,
+  conductance: ohms => 1/ohms,
+  capacitance: (n,exp) => n*Math.pow(10,exp)*1e-12,   // farads
+  inductance:  (n,exp) => n*Math.pow(10,exp)*1e-6     // henries
+};
+function decodeResistor(names){
+  if(names[0]==='black') return {error:'The first band cannot be black.'};
+  const nd=names.length-2, ohms=clean(core.resistance(names.slice(0,nd).map(n=>COLORS[n].d),COLORS[names[nd]].m));
+  const tol=COLORS[names[nd+1]].t;
+  return {ohms,tol,min:ohms*(1-tol/100),max:ohms*(1+tol/100),siemens:core.conductance(ohms)};
+}
+function parseCap(s){
+  s=s.trim().toLowerCase(); if(!s) return {error:'Please type a capacitor code first.'};
+  let m=s.match(/^(\d{2})(\d)([jkm])?$/);
+  if(m){ const e=m[2]==='8'?-2:m[2]==='9'?-1:+m[2];
+    return {farads:clean(core.capacitance(+m[1],e)),tol:{j:5,k:10,m:20}[m[3]]}; }
+  m=s.match(/^(\d+)([pnu])(\d+)$/);
+  if(m) return {farads:clean(parseFloat(m[1]+'.'+m[3])*{p:1e-12,n:1e-9,u:1e-6}[m[2]])};
+  return {error:'Use a 3-digit code (104, 104K) or a marking like 4n7 or 2u2.'};
+}
+function parseInd(s){
+  s=s.trim().toLowerCase(); if(!s) return {error:'Please type an inductor code or colors first.'};
+  let m=s.match(/^(\d{2})(\d)$/);
+  if(m) return {henries:clean(core.inductance(+m[1],+m[2]))};
+  m=s.match(/^(\d*)r(\d+)$/);
+  if(m) return {henries:clean(parseFloat((m[1]||'0')+'.'+m[2])*1e-6)};
+  const w=s.split(/[\s,]+/);
+  if(w.length>=3&&w.every(x=>NAMES.includes(x))){
+    if(w[0]==='black'||COLORS[w[0]].d===undefined||COLORS[w[1]].d===undefined)
+      return {error:'The first two colors must be digit colors, and the first cannot be black.'};
+    return {henries:clean(core.inductance(COLORS[w[0]].d*10+COLORS[w[1]].d,0)*COLORS[w[2]].m),tol:w[3]?COLORS[w[3]].t:undefined};
+  }
+  return {error:'Use a 3-digit code (101), 4R7 style, or colors like: brown black red silver.'};
+}
+
+// ---------- UI ----------
+const $ = s => document.querySelector(s);
+const SAY = {
+  menu:      "Pick any tool below. I'll guide you through it!",
+  resistor:  "Choose 4 or 5 bands, set each color, then press Calculate. I'll give you the resistance, tolerance range and conductance.",
+  capacitor: "Type the code printed on your capacitor, like 104 or 4n7, and I'll convert it for you.",
+  inductor:  "Type a code like 101 or 4R7, or colors like brown black red silver, and I'll find the inductance.",
+  duel:      "Ten rounds, fifteen seconds each. Read the bands and pick the value. Speed and streaks give bonus points!"
+};
+const TIPS = [
+  {p:'wave', t:"Hi, I'm Ohmie, your guide! This site helps you read resistor color codes faster, with fewer mistakes in the lab."},
+  {p:'think',t:"Scroll down to the Tools panel. You'll find a resistor, capacitor and inductor calculator, plus the Color Duel game."},
+  {p:'idle', t:"Resistor tool: pick 4 or 5 bands and set the colors. I'll show the resistance, the tolerance range and the conductance (1/R)."},
+  {p:'idle', t:"Capacitor and inductor tools: type the code printed on the part, like 104 or 101. The inductor tool also understands color bands."},
+  {p:'cheer',t:"Ready for a challenge? The Color Duel has 10 timed rounds. Get 7 or more right to win bonus XP, level up and climb the ranks."},
+  {p:'idle', t:"Your level, scores and nickname are saved on this device. Use the note and speaker buttons at the top to switch the music and sounds on or off."}
+];
+let tipI=0, heroVisible=true, typer, poseT, toastT;
+function setPose(p){ const c=$('#cat'); c.classList.remove('pose-idle','pose-wave','pose-cheer','pose-think'); c.classList.add('pose-'+p); }
+function say(t,force){
+  clearInterval(typer); const b=$('#bubbleText'), c=$('#cat'); b.textContent=''; let i=0; c.classList.add('talk');
+  typer=setInterval(()=>{ b.textContent+=t[i++]||''; if(i>=t.length){ clearInterval(typer); c.classList.remove('talk'); } },20);
+  if(force||!heroVisible){ const o=$('#toast'); $('#toastText').textContent=t; o.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>o.classList.remove('on'),7000); }
+}
+function showTip(i){ tipI=(i+TIPS.length)%TIPS.length; say(TIPS[tipI].t); setPose(TIPS[tipI].p); $('#tipCount').textContent=(tipI+1)+' / '+TIPS.length; }
+function react(kind){
+  const c=$('#cat'); c.classList.remove('jump','shake','sad'); void c.getBoundingClientRect(); clearTimeout(poseT);
+  if(kind==='sad'){ c.classList.add('shake','sad'); setTimeout(()=>c.classList.remove('sad'),1800); }
+  else { c.classList.add('jump'); setPose('cheer'); poseT=setTimeout(()=>setPose('idle'),1500); }
+}
+const OUTFITS=['Pastel hoodie','Engineer','Lab goggles']; let outfit=0;
+function nextOutfit(){
+  outfit=(outfit+1)%3; $('#cat').dataset.outfit=outfit; $('#outfitBtn').textContent='Outfit: '+OUTFITS[outfit];
+  say(['Back to my cozy hoodie and headphones!','Hard hat on. Safety first!','Goggles ready. Time to experiment!'][outfit]); react('happy');
+}
+const go=id=>document.getElementById(id).scrollIntoView({behavior:'smooth'});
+
+// sound + storage
+let snd=true, ctx;
+try{ snd=localStorage.getItem('osoMute')!=='1'; }catch(e){}
+function beep(f,d,type){
+  if(!snd) return;
+  try{
+    getCtx();
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type||'sine'; o.frequency.value=f; g.gain.value=.08;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d); o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+const sfxGood=()=>{beep(660,.1);setTimeout(()=>beep(880,.15),100)}, sfxBad=()=>beep(180,.3,'sawtooth');
+function toggleSound(){ snd=!snd; try{localStorage.setItem('osoMute',snd?'0':'1')}catch(e){} $('#sound').textContent=snd?'🔊':'🔇'; $('#sound').classList.toggle('off',!snd); }
+const getBest=()=>{try{return +localStorage.getItem('osoBest')||0}catch(e){return 0}};
+const setBest=v=>{try{localStorage.setItem('osoBest',v)}catch(e){} refreshBest();};
+function confetti(){
+  for(let i=0;i<45;i++){
+    const c=document.createElement('i'); c.className='confetti';
+    c.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},85%,78%);animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4500);
+  }
+}
+
+// navigation
+function show(id){
+  stopDuel();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.t===id));
+  if(id==='menu'){ $('#workspace').hidden=true; go('tools'); say(SAY.menu,true); return; }
+  $('#workspace').hidden=false;
+  document.querySelectorAll('.tool').forEach(s=>s.hidden=(s.id!==id));
+  $('#output').innerHTML=''; if(id==='duel') duelHome();
+  say(SAY[id],true); react('happy');
+  setTimeout(()=>go('workspace'),60);
+}
+function refreshBest(){ refreshHud(); }
+function showResult(rows){
+  setTimeout(()=>$('#output').scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+  $('#output').innerHTML=`<div class="result">${rows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
+  <p class="ask">Calculate another component?</p>
+  <div class="grid2"><button class="btn" style="--c:#b8ecd0" onclick="show('menu')">Yes</button>
+  <button class="btn" style="--c:#ffc1c9" onclick="endSession()">No</button></div></div>`;
+  const up=addXP(5); say(up?"Level up! You reached level "+up+". Decode another one?":"Purr-fect! +5 XP. Want to decode another one?"); if(up) confetti(); sfxGood(); react('happy');
+}
+function showError(msg){
+  setTimeout(()=>$('#output').scrollIntoView({behavior:'smooth',block:'nearest'}),80); $('#output').innerHTML=`<div class="error">⚠️ ${msg}</div>`; say("Hiss... "+msg); sfxBad(); react('sad'); }
+function endSession(){
+  document.querySelectorAll('.tool').forEach(s=>s.hidden=true);
+  $('#output').innerHTML='<div class="result"><h3>Thanks for visiting! 🎉</h3><p>Come back anytime to practice the color code.</p></div>';
+  say("Bye bye! Come back soon, meow!",true); react('happy');
+}
+
+// resistor
+function resistorSVG(names){
+  const xs=names.length===4?[55,85,115,165]:[48,72,96,120,168];
+  return `<svg viewBox="0 0 220 60"><line x1="0" y1="30" x2="220" y2="30" stroke="#888" stroke-width="4"/>
+  <rect x="35" y="8" width="150" height="44" rx="18" fill="#f3d9a4" stroke="#2b2d42" stroke-width="3"/>
+  ${names.map((n,i)=>`<rect x="${xs[i]}" y="8" width="10" height="44" fill="${COLORS[n].c}" stroke="#2b2d42" stroke-width="1.5"/>`).join('')}</svg>`;
+}
+const FIL={digit:c=>c.d!==undefined, mult:c=>c.m!==undefined, tol:c=>c.t!==undefined};
+const bandNames=()=>[...document.querySelectorAll('.band')].map(s=>s.value);
+function buildBands(){
+  const n=+$('#nb').value;
+  const kinds=n===4?['digit','digit','mult','tol']:['digit','digit','digit','mult','tol'];
+  const labels=n===4?['Digit 1','Digit 2','Multiplier','Tolerance']:['Digit 1','Digit 2','Digit 3','Multiplier','Tolerance'];
+  const def=n===4?['brown','black','red','gold']:['brown','black','black','red','brown'];
+  $('#bands').innerHTML=kinds.map((k,i)=>`<label>${labels[i]}</label><select class="band">${NAMES.filter(x=>FIL[k](COLORS[x])).map(x=>`<option${x===def[i]?' selected':''}>${x}</option>`).join('')}</select>`).join('');
+  document.querySelectorAll('.band').forEach(s=>s.onchange=drawResistor);
+  drawResistor();
+}
+function drawResistor(){ $('#resPic').innerHTML=resistorSVG(bandNames()); $('#output').innerHTML=''; }
+function calcResistor(){
+  const r=decodeResistor(bandNames()); if(r.error) return showError(r.error);
+  showResult([['Resistance',si(r.ohms,'Ω')],['Tolerance','±'+r.tol+'%'],['Range',si(r.min,'Ω')+' to '+si(r.max,'Ω')],['Conductance (1/R)',si(r.siemens,'S')]]);
+}
+function calcCapacitor(){
+  const r=parseCap($('#capInput').value); if(r.error) return showError(r.error);
+  const rows=[['Capacitance',si(r.farads,'F')],['In picofarads',+(r.farads*1e12).toPrecision(6)+' pF']];
+  if(r.tol) rows.push(['Tolerance','±'+r.tol+'%']); showResult(rows);
+}
+function calcInductor(){
+  const r=parseInd($('#indInput').value); if(r.error) return showError(r.error);
+  const rows=[['Inductance',si(r.henries,'H')],['In microhenries',+(r.henries*1e6).toPrecision(6)+' µH']];
+  if(r.tol) rows.push(['Tolerance','±'+r.tol+'%']); showResult(rows);
+}
+
+// ---------- COLOR CODE DUEL ----------
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82], MULT=NAMES.slice(0,7);
+const PRAISE=['Purr-fect!','Nailed it!','Meow-velous!','So fast!'];
+let G=null;
+function stopDuel(){ if(G) clearInterval(G.iv); G=null; }
+function duelHome(){
+  $('#duelBox').innerHTML=`<p>10 rounds, 15 seconds each. Read the 4 bands and pick the right value. Keys 1 to 4 work too! Get 7 or more right to win bonus XP.</p>
+  <div class="chip">🏆 Best score: ${getBest()}</div>
+  <button class="btn" style="--c:#ffd0a8" onclick="startDuel()">Start the duel!</button>`;
+}
+function startDuel(){ G={i:0,score:0,right:0,time:0,streak:0,locked:true}; nextRound(); }
+function mkQ(){
+  const e=E12[Math.random()*12|0], mi=Math.random()*7|0, tol=Math.random()<.5?'gold':'silver';
+  const ans=e*Math.pow(10,mi), set=new Set([ans]);
+  for(let n=0;set.size<4&&n<80;n++){
+    const r=Math.random();
+    set.add(r<.35?(Math.random()<.5?ans*10:ans/10):r<.7?E12[Math.random()*12|0]*Math.pow(10,mi):((e%10)*10+(e/10|0))*Math.pow(10,mi));
+  }
+  return {bands:[DIG[e/10|0],DIG[e%10],MULT[mi],tol],ans,options:[...set].sort(()=>Math.random()-.5)};
+}
+function nextRound(){
+  if(G.i>=10) return duelEnd();
+  G.q=mkQ(); G.t0=Date.now(); G.locked=false;
+  $('#duelBox').innerHTML=`<div class="stat"><span>Round ${G.i+1}/10</span><span>⭐ ${G.score}</span><span>🔥 ${G.streak}</span></div>
+  <div class="timer"><i id="tb"></i></div>${resistorSVG(G.q.bands)}
+  <div class="opts">${G.q.options.map((o,k)=>`<button class="opt" id="o${k}" onclick="pickAnswer(${k})">${k+1}. ${si(o,'Ω')}</button>`).join('')}</div>
+  <div id="fb" class="fb"></div>`;
+  clearInterval(G.iv);
+  G.iv=setInterval(()=>{ const left=15-(Date.now()-G.t0)/1000; $('#tb').style.width=Math.max(0,left/15*100)+'%'; if(left<=0) pickAnswer(-1); },100);
+}
+function pickAnswer(k){
+  if(!G||G.locked) return; G.locked=true; clearInterval(G.iv);
+  const game=G, used=Math.min(15,(Date.now()-G.t0)/1000), q=G.q; G.time+=used;
+  const ok=k>=0&&q.options[k]===q.ans;
+  const b=q.bands, how=`${b[0]}=${COLORS[b[0]].d}, ${b[1]}=${COLORS[b[1]].d}, ${b[2]}=×${COLORS[b[2]].m} → ${si(q.ans,'Ω')}`;
+  if(ok){ G.right++; G.streak++; G.score+=100+Math.round((15-used)*5)+(G.streak>=3?20:0); sfxGood(); say(PRAISE[Math.random()*4|0]+(G.streak>=3?' '+G.streak+' in a row!':'')); react('happy'); }
+  else { G.streak=0; sfxBad(); say((k<0?"Time's up! ":"Oops! ")+"It was "+si(q.ans,'Ω')+"."); react('sad'); }
+  q.options.forEach((o,j)=>{ if(o===q.ans) $('#o'+j).classList.add('ok'); });
+  if(!ok&&k>=0) $('#o'+k).classList.add('bad');
+  $('#fb').textContent='💡 '+how;
+  G.i++; setTimeout(()=>{ if(G===game) nextRound(); }, ok?1300:2600);
+}
+function duelEnd(){
+  const prev=getBest(), isBest=G.score>prev, right=G.right, score=G.score, avg=(G.time/10).toFixed(1);
+  if(isBest) setBest(score);
+  const win=right>=7, gain=score+(win?50:0); prof.played++; if(win) prof.wins++; prof.top=[...prof.top,score].sort((a,b)=>b-a).slice(0,5); const up=addXP(gain);
+  $('#duelBox').innerHTML=`<h3>${isBest?'🏆 New best score!':'Duel complete!'}</h3>
+  <div class="result"><div class="row"><span>Score</span><b>${score}</b></div>
+  <div class="row"><span>Accuracy</span><b>${right}/10 (${right*10}%)</b></div>
+  <div class="row"><span>Average time</span><b>${avg} s</b></div>
+  <div class="row"><span>Best score</span><b>${Math.max(prev,score)}</b></div>
+  <div class="row"><span>XP earned</span><b>+${gain}${win?' (win bonus)':''}</b></div></div>
+  <button class="btn" style="--c:#ffd0a8" onclick="startDuel()">Play again</button>
+  <button class="btn" style="--c:#ffc8e0" onclick="show('menu')">Main menu</button>`;
+  say(isBest?"New record! You are a color code champion!":right>=8?"Wow, great reading!":right>=5?"Good job! A little more practice and you will be a pro.":"Keep going! Check the hints after each round to learn faster.");
+  react(right>=5?'happy':'sad'); if(isBest||right>=8) confetti();
+  if(up) setTimeout(()=>{ say('Level up! You reached level '+up+': '+rankOf(up)+'.',true); confetti(); },2600);
+  clearInterval(G.iv); G=null;
+}
+document.addEventListener('keydown',e=>{ if(G&&!G.locked&&/^[1-4]$/.test(e.key)) pickAnswer(+e.key-1); });
+
+// ---------- ACCOUNT, XP AND LEVELS (saved on this device) ----------
+const DEF={name:'Player',xp:0,wins:0,played:0,top:[]};
+function loadProf(){ try{ const p=JSON.parse(localStorage.getItem('osoProf')); if(p) return Object.assign({},DEF,p); }catch(e){} return Object.assign({},DEF); }
+let prof=loadProf();
+const need=l=>400+(l-1)*200;
+function lvlInfo(xp){ let l=1,rem=xp; while(rem>=need(l)){ rem-=need(l); l++; } return {l,rem,need:need(l)}; }
+const RANKS=[[1,'Rookie'],[3,'Apprentice'],[5,'Circuit Cadet'],[8,'Resistor Ranger'],[12,'Ohm Master'],[16,'Volt Champion']];
+const rankOf=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function saveProf(){ try{localStorage.setItem('osoProf',JSON.stringify(prof))}catch(e){} refreshHud(); }
+function addXP(n){ const a=lvlInfo(prof.xp).l; prof.xp+=n; const b=lvlInfo(prof.xp).l; saveProf(); return b>a?b:0; }
+function refreshHud(){
+  const L=lvlInfo(prof.xp);
+  $('#bestChip').textContent='🏆 '+getBest(); $('#lvlTxt').textContent='LV '+L.l;
+  $('#avatar').textContent=(prof.name[0]||'P').toUpperCase(); $('#acctBtn').style.setProperty('--p',(L.rem/L.need*100)+'%');
+}
+function closePops(){ document.querySelectorAll('.popover').forEach(p=>p.classList.remove('on')); }
+function pop(id){ const el=$('#'+id), was=el.classList.contains('on'); closePops(); if(!was){ renderPop(id); el.classList.add('on'); } }
+document.addEventListener('click',e=>{ if(!e.target.closest('.popover,.hud')) closePops(); });
+function setName(v){ prof.name=v.trim().slice(0,14)||'Player'; saveProf(); }
+function resetProf(btn){
+  if(btn.dataset.sure){ prof=Object.assign({},DEF,{name:prof.name,top:[]}); setBest(0); saveProf(); renderPop('acct'); }
+  else { btn.dataset.sure=1; btn.textContent='Tap again to confirm'; }
+}
+function renderPop(id){
+  const L=lvlInfo(prof.xp);
+  if(id==='champ'){
+    const m=['🥇','🥈','🥉','4','5'];
+    $('#champ').innerHTML=`<h4>CHAMPIONSHIP</h4><p style="margin:0 0 8px;font-weight:800">${rankOf(L.l)} · Best ${getBest()}</p>`+
+      (prof.top.length?prof.top.map((v,i)=>`<div class="lb"><span>${m[i]}</span><span>${esc(prof.name)}</span><b>${v}</b></div>`).join(''):'<p class="hint">Play the Color Duel to enter the hall of fame.</p>');
+  } else {
+    $('#acct').innerHTML=`<h4>ACCOUNT</h4><label style="margin-top:0">Nickname</label>
+    <input maxlength="14" value="${esc(prof.name)}" onchange="setName(this.value)">
+    <p style="margin:0 0 6px;font-weight:800">LV ${L.l} · ${rankOf(L.l)}</p>
+    <div class="xpbar"><i style="width:${L.rem/L.need*100}%"></i></div><p class="hint">${L.rem} / ${L.need} XP to the next level</p>
+    <div class="row"><span>Total XP</span><b>${prof.xp}</b></div><div class="row"><span>Duels played</span><b>${prof.played}</b></div>
+    <div class="row"><span>Wins (7+ correct)</span><b>${prof.wins}</b></div><div class="row"><span>Best score</span><b>${getBest()}</b></div>
+    <button class="btn small" style="--c:#ffd9e6;width:100%;margin-top:12px" onclick="resetProf(this)">Reset progress</button><p class="hint">Saved on this device only.</p>`;
+  }
+}
+
+// ---------- BACKGROUND MUSIC (made in the browser, no audio files) ----------
+const STEP=60/96/2;
+const CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]], BASS=[130.81,110,87.31,98];
+const MEL=[[659.25,0,783.99,0,880,783.99,0,659.25],[659.25,0,880,0,783.99,659.25,0,587.33],[440,523.25,0,659.25,0,587.33,523.25,0],[587.33,0,783.99,0,659.25,587.33,0,523.25]];
+let mOn=true, mTimer=null, mNext=0, mStep=0, mGain=null;
+try{ mOn=localStorage.getItem('osoMusic')!=='0'; }catch(e){}
+function getCtx(){ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; }
+function tone(f,t,d,type,v){
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.value=f; o.connect(g); g.connect(mGain);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.start(t); o.stop(t+d+.05);
+}
+function sched(){
+  while(mNext<ctx.currentTime+.4){
+    const bar=Math.floor(mStep/8)%4, st=mStep%8;
+    if(st===0) CH[bar].forEach(f=>tone(f,mNext,STEP*8,'triangle',.035));
+    if(st===0||st===4) tone(BASS[bar],mNext,STEP*3,'sine',.09);
+    const m=MEL[bar][st]; if(m) tone(m,mNext,STEP*2.4,'sine',.06);
+    if(st%2===1) tone(1568,mNext,.05,'sine',.008);
+    mNext+=STEP; mStep++;
+  }
+}
+function startMusic(){
+  if(!mOn||mTimer) return; getCtx();
+  if(!mGain){ mGain=ctx.createGain(); mGain.connect(ctx.destination); }
+  mGain.gain.setTargetAtTime(.85,ctx.currentTime,.3); mNext=ctx.currentTime+.1; mStep=0;
+  mTimer=setInterval(sched,100); $('#cat').classList.add('music');
+}
+function stopMusic(){ if(!mTimer) return; clearInterval(mTimer); mTimer=null; mGain.gain.setTargetAtTime(0,ctx.currentTime,.1); $('#cat').classList.remove('music'); }
+function toggleMusic(){
+  mOn=!mOn; try{localStorage.setItem('osoMusic',mOn?'1':'0')}catch(e){}
+  $('#musicBtn').classList.toggle('off',!mOn); mOn?startMusic():stopMusic();
+}
+document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.hidden) ctx.suspend(); else ctx.resume(); });
+
+// ---------- FEEDBACK ----------
+const FEEDBACK_EMAIL='';   // put your group's email here to receive feedback by email
+let fbRate=0;
+function rate(n){ fbRate=n; document.querySelectorAll('.star').forEach(b=>b.classList.toggle('on',+b.dataset.n<=n)); }
+function sendFeedback(){
+  const msg=$('#fbMsg').value.trim(), note=$('#fbNote');
+  if(!fbRate&&!msg){ note.textContent='Please add a rating or a message first.'; return; }
+  const text=`Ohm Duel feedback\nRating: ${fbRate||'none'}/5\nType: ${$('#fbType').value}\nFrom: ${prof.name} (level ${lvlInfo(prof.xp).l})\n\n${msg}`;
+  try{ const all=JSON.parse(localStorage.getItem('osoFb')||'[]'); all.push({t:Date.now(),text}); localStorage.setItem('osoFb',JSON.stringify(all)); }catch(e){}
+  if(FEEDBACK_EMAIL) location.href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent('Ohm Duel feedback')+'&body='+encodeURIComponent(text);
+  else if(navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
+  note.textContent=FEEDBACK_EMAIL?'Thank you! Your email app should open with the message.':'Thank you! Your feedback is saved on this device and copied. Please paste it to the developers.';
+  say("Thanks for the feedback! It helps us improve.",true); react('happy'); $('#fbMsg').value='';
+}
+
+// ---------- WIRING + INTRO ----------
+$('#nb').onchange=buildBands;
+$('#capInput').addEventListener('keydown',e=>{ if(e.key==='Enter') calcCapacitor(); });
+$('#indInput').addEventListener('keydown',e=>{ if(e.key==='Enter') calcInductor(); });
+$('#sound').textContent=snd?'🔊':'🔇'; $('#sound').classList.toggle('off',!snd);
+$('#musicBtn').classList.toggle('off',!mOn);
+$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" onclick="rate(${n})" aria-label="${n} stars">★</button>`).join('');
+const ICONS=['res','cap','coil','gear','bolt'];
+function scatter(el,n){
+  el.innerHTML=Array.from({length:n},(_,i)=>`<svg style="left:${Math.random()*94}%;top:${Math.random()*92}%;width:${28+Math.random()*36}px;height:${28+Math.random()*36}px;animation-duration:${10+Math.random()*12}s;animation-delay:${-Math.random()*12}s"><use href="#i-${ICONS[i%5]}"/></svg>`).join('');
+}
+scatter($('#bgicons'),16); scatter($('#introIcons'),18);
+$('#sparks').innerHTML=Array.from({length:18},()=>{ const z=6+Math.random()*12; return `<i class="sp" style="left:${Math.random()*96}%;top:${Math.random()*92}%;width:${z}px;height:${z}px;animation-delay:${-Math.random()*2.4}s"></i>`; }).join('');
+const word=(w,d)=>[...w].map((ch,i)=>`<span style="animation-delay:${d+i*.09}s">${ch}</span>`).join('');
+$('#introTitle').innerHTML=word('OHM',.15)+'<span class="ci" style="animation-delay:.5s"><svg><use href="#i-cat"/></svg></span>'+word('DUEL',.65);
+setTimeout(()=>$('#startBtn').classList.add('ready'),1900);
+function enter(){
+  const i=$('#intro'); if(!i) return;
+  i.classList.add('out'); document.body.classList.remove('lock');
+  beep(520,.1); setTimeout(()=>beep(780,.15),90); startMusic();
+  setTimeout(()=>{ i.remove(); showTip(0); },900);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&$('#intro')&&$('#startBtn').classList.contains('ready')) enter(); });
+try{
+  new IntersectionObserver(es=>es.forEach(e=>{heroVisible=e.isIntersecting}),{threshold:.3}).observe($('#hero'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}catch(e){ document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in')); }
+buildBands(); refreshHud();
+</script>
+</body>
+</html>
